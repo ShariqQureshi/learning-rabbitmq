@@ -1,0 +1,24 @@
+# Local lab only. Ports are bound to 127.0.0.1 so nothing is exposed to your network.
+# Usage: cp .env.example .env  (set RABBITMQ_USER / RABBITMQ_PASSWORD)  ->  docker compose up -d
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: learning-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Set RABBITMQ_USER in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      RABBITMQ_DEFAULT_VHOST: lab
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP
+      - "127.0.0.1:15672:15672"   # Management UI -> http://localhost:15672
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  rabbitmq-data:
